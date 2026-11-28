@@ -25,6 +25,11 @@ elseif strcmpi(config.layerName, 'baseTransfer')
     assert(layers(1).InputSize(1) == model.nchans, 'dualSourceTransfer:channels', ...
         'The dual-channel source net takes %s channels; the target data has %d.', mat2str(layers(1).InputSize), model.nchans);
     fprintf('[dualSourceTransfer] fine-tuning the dual-channel source net (%d layers) on the target\n', numel(layers));
+    % a DAG source net (transformer: residual connections) must keep its
+    % connections; a Layers array of it is an invalid network
+    if isa(model.pretrainedNet, 'DAGNetwork') || isa(model.pretrainedNet, 'dlnetwork')
+        layers = layerGraph(model.pretrainedNet);
+    end
 else
     layers = callOriginal_dualSourceTransfer('define_layerArchitecture', model, config);
 end
