@@ -43,18 +43,39 @@ branches = unique(R.branch, 'stable');
 out = struct('branch', {}, 'files', {}, 'long', {});
 for b = 1:numel(branches)
     rows = R(strcmp(R.branch, branches{b}), :);
-    have = cellfun(@isfile, rows.manifest);
-    for k = find(~have)'
-        fprintf('[table3] %s: no manifest yet at %s (%s)\n', branches{b}, rows.manifest{k}, rows.holds{k});
-    end
     d = fullfile(here, 'results', branches{b});
     if ~exist(d, 'dir'), mkdir(d); end
+    files = {};
+    for k = 1:height(rows)
+        if ~isfile(rows.path{k})
+            fprintf('[table3] %s: nothing yet at %s (%s)\n', branches{b}, rows.path{k}, rows.holds{k});
+            continue
+        end
+        switch rows.kind{k}
+            case 'manifest', files{end+1} = rows.path{k}; %#ok<AGROW>
+            case 'result',   files{end+1} = resultManifest(rows.id{k}, rows.path{k}, ...
+                                 fullfile(d, sprintf('result_manifest_%d.csv', k))); %#ok<AGROW>
+            otherwise, error('table3:kind', 'Unknown kind "%s" in %s.', rows.kind{k}, treesFile);
+        end
+    end
     r = buildTables('tables', {'table3'}, 'variant', 'dualSourceTransfer', ...
-                    'manifest', rows.manifest(have), 'outDir', d, 'decimals', o.decimals);
+                    'manifest', files, 'outDir', d, 'decimals', o.decimals);
     L = readtable(fullfile(d, 'table3.csv'), 'TextType', 'char', 'Delimiter', ',');
     out(end+1) = struct('branch', branches{b}, 'files', {r.files}, 'long', L); %#ok<AGROW>
 end
 writeSideBySide(out, fullfile(here, 'results', 'table3_branches.md'), o.decimals);
+end
+
+function f = resultManifest(id, resultFile, f)
+% One 'done' manifest row for a cval file written without a manifest row
+% (runTargetBranch). The fields come from the experiment id, so the cell is
+% looked up exactly as for runs logged by runReplication.
+p = strsplit(id, '_');   % <dataset>_N<k>_<domain>_<typeNet>_<layer>
+assert(numel(p) >= 5, 'table3:id', 'Cannot parse experiment id %s.', id);
+t = table({id}, {'done'}, {sprintf('cval file listed in runTrees.csv: %s', resultFile)}, ...
+          {upper(p{1})}, str2double(p{2}(2:end)), p(4), p(3), {strjoin(p(5:end), '_')}, {resultFile}, ...
+          'VariableNames', {'id','status','message','datasetType','ncats','typeNet','domain','layerName','resultFile'});
+writetable(t, f);
 end
 
 function writeSideBySide(out, file, dec)
@@ -67,19 +88,22 @@ lines = {'# Table 3, test accuracy (%), both source-net branches', '', ...
          hdr, ['|' repmat('---|', 1, 4 + numel(out))]};
 for i = 1:height(L)
     vals = cell(1, numel(out));
-    why = '';
+    whys = {};
     for b = 1:numel(out)
         B = out(b).long;
         j = find(strcmp(B.split, 'Test') & strcmp(B.section, L.section{i}) & ...
                  strcmp(B.network, L.network{i}) & strcmp(B.group, L.group{i}), 1);
         if isempty(j) || isnan(B.meanPct(j))
             vals{b} = '';
-            if ~isempty(j), why = statusText(B.status{j}, B.reason{j}); end
+            if ~isempty(j), whys{end+1} = sprintf('%s: %s', out(b).branch, statusText(B.status{j}, B.reason{j})); end %#ok<AGROW>
         else
             vals{b} = sprintf('%.*f (%.*f), %d', dec, B.meanPct(j), dec, B.sdPct(j), B.nFolds(j));
         end
     end
-    lines{end+1} = sprintf('| %s | %s | %s | %s | %s |', L.section{i}, L.network{i}, L.group{i}, ...
+    % same reason in every branch -> say it once
+    bare = regexprep(whys, '^[^:]+: ', '');
+    if numel(whys) == numel(out) && numel(unique(bare)) == 1, why = bare{1}; else, why = strjoin(whys, '; '); end
+    lines{end+1} = sprintf('| %s | %s | %s | %s | %s |', strrep(L.section{i}, '|', '/'), L.network{i}, L.group{i}, ...
                            strjoin(vals, ' | '), why); %#ok<AGROW>
 end
 lines{end+1} = '';

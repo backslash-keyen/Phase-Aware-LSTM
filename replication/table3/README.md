@@ -26,7 +26,10 @@ Outputs, all generated:
 once per branch. The runs sit in separate scratch copies of the repository (run trees), so the
 builder now takes several manifests (`'manifest', {…}`). It merges them (`private/mergeManifests.m`;
 for an id done in two trees the later tree wins) and reads the saved per-fold evaluations as usual.
-`runTrees.csv` lists the trees of each branch and what each holds. Edit it if the trees move.
+`runTrees.csv` lists, per branch, each tree's manifest (`kind = manifest`) and what it holds. The
+DeepRNN no-transfer runs were written by `sourceReplication/runTargetBranch.m`, which keeps no
+manifest row, so those two `cval_*.mat` files are listed directly (`kind = result`, with their
+experiment id) and turned into one manifest row each. Edit the file if the trees move.
 
 | Row | Experiment | Notes |
 |---|---|---|
@@ -52,7 +55,8 @@ Cells whose runs have not finished stay blank, with `not-run` in the footnotes. 
 `buildTable3()` is run again after the runs finish:
 
 - Transformer no transfer (`tr_nt_F10`), channel selection on HPC nets (`tr_hpc_bt_F10`) and on our
-  nets (`tr_ours_bt_F10`) are queued.
+  nets (`tr_ours_bt_F10`) are queued. The ours fold-1 gate `tr_ours_bt_F1` failed on its first
+  build (`Invalid network.`), and the table says so until it is rerun.
 - Transformer and EEGNet channel selection F3–F7, and every DeepRNN F3–F7 channel-selection cell:
   no run exists (see the table above).
 - MI: held.

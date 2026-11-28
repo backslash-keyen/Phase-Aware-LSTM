@@ -367,7 +367,7 @@ md{end+1} = ['|' repmat(' --- |', 1, numel(cols))];
 last = '';
 for r = 1:numel(t.rows)
     if ~strcmp(sections{r}, last)
-        md{end+1} = ['| **' sections{r} '** |' repmat(' |', 1, numel(cols)-1)]; %#ok<AGROW>
+        md{end+1} = ['| **' strrep(sections{r}, '|', '\|') '** |' repmat(' |', 1, numel(cols)-1)]; %#ok<AGROW>
         last = sections{r};
     end
     lead = {t.rows(r).network};
