@@ -43,7 +43,6 @@ end
 if size(normsSeen, 1) < 20000, normsSeen(end+1, :) = row; end
 logFile = getenv('PLSTM_GRADLOG');                % optional: one line per call, survives path changes
 if ~isempty(logFile)
-    fid = fopen(logFile, 'a'); fprintf(fid, '%.6g %.6g %.6g %.6g %.6g %.6g
-', row); fclose(fid);
+    fid = fopen(logFile, 'a'); fprintf(fid, '%.6g %.6g %.6g %.6g %.6g %.6g\n', row); fclose(fid);
 end
 end
