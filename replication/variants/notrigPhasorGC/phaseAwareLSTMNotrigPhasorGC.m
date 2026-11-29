@@ -13,6 +13,12 @@ classdef phaseAwareLSTMNotrigPhasorGC < nnet.layer.Layer & nnet.layer.Formattabl
     %   so P = W2 x + Q [Re u; Im u] + b2, with Q now 4H x 2H (orthogonal init,
     %   one initializeOrthogonal call as before). u is continuous (no wrap),
     %   |u| <= 1, and its Jacobian is bounded by 1/PhasorEps.
+    %   PhasorEps = 0.3 (30 Nov 2026, checkNotrigPhasorGC + diagPhasorTrain): with
+    %   1e-6, 1e-2 or 0.1 the recurrence is chaotic from the initial weights
+    %   (pre-cap gradients 1e18 to overflow at T 500, synthetic task ~71%);
+    %   0.3, 1 and 3 keep them below 1 and score 97.8, 93.8 and 87.6% held-out
+    %   on the synthetic phase task (lstmLayer 88.2%, notrigFastGC 50.6%).
+    %   For |c| >> PhasorEps u is the unit phasor; for small |c| it is ~c/PhasorEps.
     %
     % Everything else is notrigFastGC: clip +-5 on all pre-activations,
     % rotation angle atan(P) without trig, b1 = b2 = unit-forget, h = o.*
@@ -31,7 +37,7 @@ classdef phaseAwareLSTMNotrigPhasorGC < nnet.layer.Layer & nnet.layer.Formattabl
         NumHiddenUnits
         OutputMode
         GradCap = 1.25
-        PhasorEps = 1e-2
+        PhasorEps = 0.3
     end
 
     properties (Learnable)
@@ -57,7 +63,7 @@ classdef phaseAwareLSTMNotrigPhasorGC < nnet.layer.Layer & nnet.layer.Formattabl
                 args.Name = "";
                 args.OutputMode = "sequence";
                 args.GradCap = 1.25;
-                args.PhasorEps = 1e-2;
+                args.PhasorEps = 0.3;
             end
             layer.GradCap        = args.GradCap;
             layer.PhasorEps      = args.PhasorEps;

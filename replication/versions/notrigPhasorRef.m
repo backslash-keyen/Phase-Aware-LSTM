@@ -12,7 +12,7 @@ classdef notrigPhasorRef < nnet.layer.Layer & nnet.layer.Formattable
     properties
         NumHiddenUnits
         OutputMode
-        PhasorEps = 1e-2
+        PhasorEps = 0.3
     end
     properties (Learnable)
         W1
@@ -34,7 +34,7 @@ classdef notrigPhasorRef < nnet.layer.Layer & nnet.layer.Formattable
                 numHiddenUnits
                 args.Name = "";
                 args.OutputMode = "sequence";
-                args.PhasorEps = 1e-2;
+                args.PhasorEps = 0.3;
                 args.GradCap = Inf;            %#ok<INUSA> accepted for a common constructor call
             end
             layer.NumHiddenUnits = numHiddenUnits;
