@@ -79,6 +79,7 @@ Numbered oldest first. "unit-forget" = the usual LSTM forget-gate bias layout
 | id | date | parent | change versus parent | where |
 |---|---|---|---|---|
 | `notrigPhasorGC` | 2026-11-30 | notrigFastGC (PR 23) | fed-back phase atan2(c) replaced by the unit phasor c/sqrt(\|c\|^2+eps^2), eps = 0.3: smaller eps is chaotic from init (Q is 4H x 2H on [Re u; Im u]); gradient cap 1.25 kept | variant `notrigPhasorGC`; checks `checkNotrigPhasorGC`, `diagPhasorTrain`, reference `notrigPhasorRef` |
+| `notrigPhasorGCe1` | 2026-11-30 | notrigPhasorGC | eps = 1 instead of 0.3 (eps 0.3 starts near the chaotic edge at H 61 on CWL fold 1) | variant `notrigPhasorGCe1` |
 
 Not ported:
 
