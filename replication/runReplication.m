@@ -66,6 +66,8 @@ function manifest = runReplication(varargin)
 %                       original 1e-12 floor and the overflow-safe gradient cap built in
 %                       'halfAngFastGC' = named version: fast half-angle layer (6 Nov 2025)
 %                       with the gradient cap and phase bias pi/4
+%                       'fusedGC' / 'halfAngMatchedGC' / 'ver5FastGC' = named versions:
+%                       those layers with notrigFastGC's gradient cap and options
 %                       'pv_<version>' = fast port of any of Keyen's phase-layer
 %                       versions (replication/versions/README.md), tuned options
 %                       At most one of the phase-LSTM speed variants.
