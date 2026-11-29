@@ -74,6 +74,12 @@ Numbered oldest first. "unit-forget" = the usual LSTM forget-gate bias layout
 | 26 | `halfAng` | 2025-11-06 | notrig | theta via tan-half-angle t = tanh(P/2); clip +-20; b1 zeroed from row 2H; b2 = 0 | fast |
 | 27 | `halfAngV2` | 2025-11-06 | halfAng | tanh(0.6 P) instead of tanh(P/2); new init (glorot-uniform, block-orthogonal, W2 and Q x 0.5, b1 forget +1 on rows 1:H, input -0.5) | fast |
 
+## Named versions built in this repository
+
+| id | date | parent | change versus parent | where |
+|---|---|---|---|---|
+| `notrigPhasorGC` | 2026-11-30 | notrigFastGC (PR 23) | fed-back phase atan2(c) replaced by the unit phasor c/sqrt(\|c\|^2+eps^2), eps = 1e-2 (Q is 4H x 2H on [Re u; Im u]); gradient cap 1.25 kept | variant `notrigPhasorGC`; checks `checkNotrigPhasorGC`, `diagPhasorTrain`, reference `notrigPhasorRef` |
+
 Not ported:
 
 - **atan2** (13, 2025-10-12): typo hiddenstate (lower case) means h is never updated, so the layer always outputs zeros; atan2v1 is the fixed version
