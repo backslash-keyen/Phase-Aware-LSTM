@@ -9,7 +9,7 @@ function report = checkNotrigPhasorGC(varargin)
 % notrigPhasorRef, an autodiff reference of the same model written from the formulas:
 %   1. fwd/grad  same weights and input, double, CPU and (if present) GPU: largest relative
 %                difference of Y, the four final states and every learnable gradient
-%                (cap off), for loss on Y and for loss on Y plus all four final states
+%                (cap off), for a loss on Y (training never puts the final states in the loss)
 %   2. fd        central finite differences of the reference's loss for a few entries of
 %                every learnable, against the fast layer's gradient
 %   3. cap       GradCap 1.25: every gradient norm <= 1.25, direction kept
@@ -52,7 +52,7 @@ fprintf('%-5s %5s %6s %10s %10s %10s   %s\n', 'env', 'T', 'loss', 'Y', 'states',
 rows = {};
 for e = envs
     for T = o.Tcheck
-        for useStates = [false true]
+        for useStates = false   % state outputs are never in a training loss; the layer does not declare state derivatives
             [netR, netF, X, w, ws] = pair(refCtor, fastCtor, o, T, Inf, e{1});
             [yr, sr, gr] = dlfeval(@lossAndGrads, netR, X, w, ws, useStates);
             [yf, sf, gf] = dlfeval(@lossAndGrads, netF, X, w, ws, useStates);
