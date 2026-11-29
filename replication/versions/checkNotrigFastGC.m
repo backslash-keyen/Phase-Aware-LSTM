@@ -154,6 +154,7 @@ L = net.Layers;
 i = find(strcmp({L.Name}, 'phaseLSTM'));
 lay = L(i); lay.GradCap = cap;
 net = replaceLayer(net, 'phaseLSTM', lay);
+net = initialize(net);                         % keeps the existing learnables
 end
 
 function ctor = loadOriginal(file, tmpRoot)
