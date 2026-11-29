@@ -51,6 +51,10 @@ function v = variantInfo(names, sourceModelRoot)
 %   notrigFastPhaseLSTM path  FAST port (fused) of the Nov 2025 notrig layer
 %                           behind the paper's CWL phase-lstm results, with
 %                           its options routing; same model as notrigPhaseLSTM
+%   notrigFastGC    path    NAMED VERSION notrigFastGC: notrigFastPhaseLSTM with the
+%                           original 1e-12 floor on |c| and the overflow-safe
+%                           gradient cap (Fix A) built in, so the phase layer
+%                           trains; same options routing as notrigFastPhaseLSTM
 %   ver5FastPhaseLSTM path  FAST port (fused) of phaseAwareLSTM_ver5 (Oct 2025,
 %                           run as 'phase-lstm-ver5' in Nov 2025): notrig
 %                           without clipping and with phase bias pi; notrig
@@ -90,7 +94,7 @@ for i = 1:numel(pvNames)
         error('replication:unknownVariant', 'Unknown phase-layer version %s (folders in %s).', pvNames{i}, pvDir);
     end
 end
-order = {'authorSource','freezeIntended','targetDomain2','fastPhaseLSTM','fastestPhaseLSTM','backwardPhaseLSTM','fusedPhaseLSTM','signedPhaseLSTM','noCarryPhaseLSTM','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM','phaseAwareOptions','charmBase','charm3Conv','charmInstNorm','charmSourceTrained','dualSourceTransfer','c3PaperOptions'};
+order = {'authorSource','freezeIntended','targetDomain2','fastPhaseLSTM','fastestPhaseLSTM','backwardPhaseLSTM','fusedPhaseLSTM','signedPhaseLSTM','noCarryPhaseLSTM','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','notrigFastGC','ver5FastPhaseLSTM','phaseAwareOptions','charmBase','charm3Conv','charmInstNorm','charmSourceTrained','dualSourceTransfer','c3PaperOptions'};
 order = [order, sort(pvNames)];
 unknown = setdiff(names, order);
 if ~isempty(unknown)
@@ -98,14 +102,14 @@ if ~isempty(unknown)
           strjoin(unknown, ', '), strjoin(order, ', '));
 end
 names = order(ismember(order, names));        % canonical order -> stable ids
-if nnz(ismember({'phaseAwareOptions','targetDomain2','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM','dualSourceTransfer'}, names)) + numel(pvNames) > 1
+if nnz(ismember({'phaseAwareOptions','targetDomain2','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','notrigFastGC','ver5FastPhaseLSTM','dualSourceTransfer'}, names)) + numel(pvNames) > 1
     error('replication:variantConflict', 'phaseAwareOptions, targetDomain2, dualSourceTransfer and the phase-layer variants with their own options all replace get_trainingOptions; use one.');
 end
 charmVariants = {'charmBase','charm3Conv','charmInstNorm','charmSourceTrained'};
 if nnz(ismember(names, charmVariants)) > 1
     error('replication:variantConflict', 'Use at most one of %s.', strjoin(charmVariants, ', '));
 end
-speedVariants = {'fastPhaseLSTM','fastestPhaseLSTM','backwardPhaseLSTM','fusedPhaseLSTM','signedPhaseLSTM','noCarryPhaseLSTM','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM'};
+speedVariants = {'fastPhaseLSTM','fastestPhaseLSTM','backwardPhaseLSTM','fusedPhaseLSTM','signedPhaseLSTM','noCarryPhaseLSTM','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','notrigFastGC','ver5FastPhaseLSTM'};
 if nnz(ismember(names, speedVariants)) + numel(pvNames) > 1
     error('replication:variantConflict', 'Use at most one of %s.', strjoin(speedVariants, ', '));
 end
@@ -146,7 +150,7 @@ for i = 1:numel(names)
             v.sourceModelRoot = char(sourceModelRoot);
             % every target run loads a pretrained source model
             tests{end+1} = @(k) ~startsWith(lower(k.domain), 'source'); %#ok<AGROW>
-        case {'notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM'}
+        case {'notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','notrigFastGC','ver5FastPhaseLSTM'}
             v.dirs{end+1} = fullfile(repDir, 'variants', names{i});
             tests{end+1} = @(k) strcmpi(k.layerName, 'phase-lstm'); %#ok<AGROW>
         case pvNames
