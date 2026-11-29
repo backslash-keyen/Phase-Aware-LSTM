@@ -36,7 +36,7 @@ addParameter(p, 'Tcheck', [20 100]);
 addParameter(p, 'fdPerParam', 4);
 addParameter(p, 'trainT', 500);
 addParameter(p, 'trainN', 322);
-addParameter(p, 'trainEpochs', 30);
+addParameter(p, 'trainEpochs', 60);
 addParameter(p, 'speed', true);
 addParameter(p, 'seed', 0);
 parse(p, varargin{:}); o = p.Results;
@@ -260,7 +260,8 @@ rng(o.seed + 12, 'twister');
 init = fastCtor(o.H, 'Name', 'phaseLSTM', 'OutputMode', 'sequence');
 init = initialize(init, networkDataLayout([o.C NaN NaN], 'CBT'));
 caps = [Inf 1.25];
-out = struct('cap', {}, 'relMove', {}, 'maxPreCapNorm', {}, 'trainAcc', {}, 'heldOutAcc', {}, 'unusedMove', {}, 'gradStats', {});
+ctrl = controlLSTM(o, Xs, Ys, Xh, Yh, opts);
+out = struct('cap', {}, 'relMove', {}, 'maxPreCapNorm', {}, 'trainAcc', {}, 'heldOutAcc', {}, 'unusedMove', {}, 'gradStats', {}, 'controlAcc', {});
 for cap = caps
     lay = init; lay.GradCap = cap;
     layers = [sequenceInputLayer(o.C, 'Name', 'input'); lay; ...
@@ -282,21 +283,39 @@ for cap = caps
     accH = mean(classify(net, Xh) == Yh) * 100;
     if isempty(norms), mx = NaN; else, mx = max(norms(:)); end
     H = o.H; un = 3*H+1:4*H;                   % phase output-gate rows: no gradient by construction
-    um = 0;
-    for nm = {'W2', 'Q', 'b2'}
+    % b2's unused rows start at 0 and get no gradient: L2 (0 * lambda) cannot move them
+    % either, so they must stay exactly 0. W2 / Q unused rows start non-zero, so the
+    % options' L2 term (Adam on lambda*w) moves them; reported, not a control.
+    a = gx(init.b2); b = gx(tl.b2);
+    um = max(abs(a(un) - b(un)));
+    ud = 0;
+    for nm = {'W2', 'Q'}
         a = gx(init.(nm{1})); b = gx(tl.(nm{1}));
-        um = max(um, max(abs(a(un,:) - b(un,:)), [], 'all'));
+        ud = max(ud, max(abs(a(un,:) - b(un,:)), [], 'all'));
     end
     gs = struct('calls', size(norms, 1), 'fracFinite', mean(isfinite(norms(:))), ...
         'fracNonZero', mean(norms(:) > 0), 'medianPreCap', median(norms(:), 'omitnan'), ...
         'fracCapped', mean(norms(:) > 1.25));
     out(end+1) = struct('cap', cap, 'relMove', mv, 'maxPreCapNorm', mx, 'trainAcc', acc, ...
-        'heldOutAcc', accH, 'unusedMove', um, 'gradStats', gs); %#ok<AGROW>
+        'heldOutAcc', accH, 'unusedMove', um, 'gradStats', gs, 'controlAcc', ctrl); %#ok<AGROW>
     fprintf('   GradCap %-5g  relative change W1 %.2e W2 %.2e U %.2e Q %.2e b1 %.2e b2 %.2e | largest grad norm %.2e | acc train %.1f%% held-out %.1f%%\n', ...
         cap, mv.W1, mv.W2, mv.U, mv.Q, mv.b1, mv.b2, mx, acc, accH);
-    fprintf('                 unused rows max |change| %.3g (expect 0); grad norms over %d calls: finite %.0f%%, non-zero %.0f%%, median %.3g, capped %.0f%%\n', ...
-        um, gs.calls, 100*gs.fracFinite, 100*gs.fracNonZero, gs.medianPreCap, 100*gs.fracCapped);
+    fprintf('                 unused b2 rows max |change| %.3g (expect 0); unused W2/Q rows %.3g (L2 decay only)\n', um, ud);
+    fprintf('                 grad norms over %d calls: finite %.0f%%, non-zero %.0f%%, median %.3g, capped %.0f%%\n', ...
+        gs.calls, 100*gs.fracFinite, 100*gs.fracNonZero, gs.medianPreCap, 100*gs.fracCapped);
 end
+end
+
+function acc = controlLSTM(o, Xs, Ys, Xh, Yh, opts)
+% Same task, options and head with MATLAB's lstmLayer in place of the phase layer:
+% tells whether the task is learnable in this budget at all.
+layers = [sequenceInputLayer(o.C, 'Name', 'input'); lstmLayer(o.H, 'OutputMode', 'sequence', 'Name', 'ctrl'); ...
+          lstmLayer(16, 'OutputMode', 'last', 'Name', 'lstm'); fullyConnectedLayer(2, 'Name', 'fc'); ...
+          softmaxLayer('Name', 'sm'); classificationLayer('Name', 'out')];
+rng(o.seed + 13, 'twister');
+net = trainNetwork(Xs, Ys, layers, opts);
+acc = [mean(classify(net, Xs) == Ys), mean(classify(net, Xh) == Yh)] * 100;
+fprintf('   control lstmLayer(%d) in place of the phase layer: acc train %.1f%% held-out %.1f%%\n', o.H, acc(1), acc(2));
 end
 
 function v = gx(v)
