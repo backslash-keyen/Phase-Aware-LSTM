@@ -80,7 +80,7 @@ report.fwdGrad = cell2table(rows, 'VariableNames', {'env', 'T', 'scale', 'Y', 's
 % ---- 6. recurrent state carried across steps -------------------------------
 fprintf('\n6. state carried across steps (double, CPU, T %d)\n', o.Tcheck(end));
 [netO, netF, X] = pair(origCtor, fastCtor, o, o.Tcheck(end), Inf, 'cpu', 1);
-gO = dlfeval(@firstStepGrad, netO, X); gF = dlfeval(@firstStepGrad, netF, X);
+gO = dlfeval(@firstStepGrad, netO, dlarray(X, 'CBT')); gF = dlfeval(@firstStepGrad, netF, dlarray(X, 'CBT'));
 X2 = X; X2(:,:,1) = X2(:,:,1) + 1;
 yA = extractdata(predict(netF, dlarray(X, 'CBT'))); yB = extractdata(predict(netF, dlarray(X2, 'CBT')));
 dYT = max(abs(yA(:,:,end) - yB(:,:,end)), [], 'all');
@@ -200,8 +200,7 @@ netF.Learnables = L;
 netF = dlupdate(@(x) double(gather(x)), netF);
 end
 
-function g = firstStepGrad(net, Xraw)
-X = dlarray(Xraw, 'CBT');
+function g = firstStepGrad(net, X)
 Y = forward(net, X, 'Acceleration', 'none');
 Y = stripdims(Y);
 loss = sum(Y(:,:,end), 'all');
