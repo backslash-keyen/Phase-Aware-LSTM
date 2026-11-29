@@ -12,6 +12,8 @@ function out = capGradsNotrigPhasorGC(out, cap)
 %   the norm overflows to Inf, threshold/Inf = 0 and every update to the layer
 %   is zero, so the layer never trains (see CLAUDE.md, the gradient bug).
 %
+%   If the environment variable PLSTM_GRADLOG names a file, each call also appends
+%   its six pre-cap norms there (W1 W2 U Q b1 b2).
 %   capGradsNotrigPhasorGC('stats') returns the pre-cap norms seen so far
 %   ([calls x 6], NaN where absent); capGradsNotrigPhasorGC('reset') clears them.
 persistent normsSeen
@@ -39,4 +41,9 @@ for k = 2:min(7, numel(out))
     if wasDl, out{k} = dlarray(v); else, out{k} = v; end
 end
 if size(normsSeen, 1) < 20000, normsSeen(end+1, :) = row; end
+logFile = getenv('PLSTM_GRADLOG');                % optional: one line per call, survives path changes
+if ~isempty(logFile)
+    fid = fopen(logFile, 'a'); fprintf(fid, '%.6g %.6g %.6g %.6g %.6g %.6g
+', row); fclose(fid);
+end
 end
