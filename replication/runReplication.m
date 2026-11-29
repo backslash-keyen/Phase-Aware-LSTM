@@ -64,6 +64,8 @@ function manifest = runReplication(varargin)
 %                       Nov 2025 notrig layer and of ver5, with the tuned options
 %                       'notrigFastGC' = named version: notrigFastPhaseLSTM with the
 %                       original 1e-12 floor and the overflow-safe gradient cap built in
+%                       'halfAngFastGC' = named version: fast half-angle layer (6 Nov 2025)
+%                       with the gradient cap and phase bias pi/4
 %                       'pv_<version>' = fast port of any of Keyen's phase-layer
 %                       versions (replication/versions/README.md), tuned options
 %                       At most one of the phase-LSTM speed variants.
