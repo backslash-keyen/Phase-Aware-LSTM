@@ -1,0 +1,3 @@
+section,network,rowA,rowB,group,experimentA,experimentB,hypothesis,metric,nPairs,meanDiffPct,tStat,df,pOneTailed
+Transfer Learning with Common Channel Selection: Fp1–Fz | C3–C4,DeepRNN,,No transfer,CWL,cwl_N2_target-domain_DeepRNN_basetransfer__dualSourceTransfer,cwl_N2_target-domain_DeepRNN_deeprnn,transfer > no-transfer,accTest,10,0.847315436241611,1.08862587723458,9,0.152304737197191
+Transfer Learning with Common Channel Selection: Fp1–Fz | C3–C4,EEGNet,,No transfer,CWL,cwl_N2_target-domain_EEGNet_basetransfer__dualSourceTransfer,cwl_N2_target-domain_EEGNet_eegnet,transfer > no-transfer,accTest,10,0.268456375838925,0.824528084668911,9,0.215474439197995

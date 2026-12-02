@@ -162,6 +162,7 @@ runAll('variant',{'authorSource','targetDomain2'},'datasets','CWL','ncats',2,'ty
 | `experimentGrid.m` | Every experiment the tables need, plus their source dependencies, in run order |
 | `runReplication.m` | Seeded, resumable driver; writes `results/manifest.csv` |
 | `collectResults.m` | Per-fold metrics from the saved `evals` → `results/fold_metrics.csv` |
-| `buildTables.m` | Tables (.csv, .md, .tex) and paired t-tests |
+| `buildTables.m` | Tables (.csv, .md, .tex) and paired t-tests; `'manifest', {…}` merges runs from several run trees |
+| `table3/buildTable3.m` | Table 3 for both source-net branches from the run trees in `table3/runTrees.csv`; see [table3/README.md](table3/README.md) |
 | `runAll.m`, `../replicatePaper.m` | One-call entry points |
 | `private/` | Helpers: path mirrors of the original loaders, hashing, t-test |

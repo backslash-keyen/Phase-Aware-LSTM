@@ -1,0 +1,11 @@
+branch,kind,path,id,holds
+ours,result,J:\Phase-Aware-LSTM\_tgt_ours\cvalresults\cwl\DeepRNN\cval_DeepRNN_target-domain_2_DeepRNN_261127_0537.mat,cwl_N2_target-domain_DeepRNN_deeprnn,DeepRNN no transfer Fp1-Fz (threefry; written by runTargetBranch which keeps no manifest row)
+ours,manifest,J:\Phase-Aware-LSTM\_tgt_ours\replication\results\manifest.csv,,DeepRNN dual-channel transfer from our threefry dual-channel source nets
+ours,manifest,F:\Phase-Aware-LSTM-eeg-runs\_eeg_hpc\replication\results\manifest.csv,,EEGNet no transfer Fp1-Fz (loads no source net; serves both branches). Its HPC-net transfer row is overridden by the next tree
+ours,manifest,F:\Phase-Aware-LSTM-eeg-runs\_eeg_ours\replication\results\manifest.csv,,EEGNet dual-channel transfer from our dual-channel source nets
+ours,manifest,F:\Phase-Aware-LSTM-tr-runs\_tr_hpc\replication\results\manifest.csv,,Transformer no transfer Fp1-Fz (queued: tr_nt_F10)
+ours,manifest,F:\Phase-Aware-LSTM-tr-runs\_tr_ours\replication\results\manifest.csv,,Transformer dual-channel transfer from our dual-channel source nets (queued: tr_ours_bt_F10)
+hpc,result,J:\Phase-Aware-LSTM\_tgt_hpc\cvalresults\cwl\DeepRNN\cval_DeepRNN_target-domain_2_DeepRNN_261127_0446.mat,cwl_N2_target-domain_DeepRNN_deeprnn,DeepRNN no transfer Fp1-Fz (threefry; written by runTargetBranch which keeps no manifest row)
+hpc,manifest,J:\Phase-Aware-LSTM\_tgt_hpc\replication\results\manifest.csv,,DeepRNN dual-channel transfer from the HPC dual-channel source nets
+hpc,manifest,F:\Phase-Aware-LSTM-eeg-runs\_eeg_hpc\replication\results\manifest.csv,,EEGNet no transfer and dual-channel transfer from the HPC dual-channel source nets
+hpc,manifest,F:\Phase-Aware-LSTM-tr-runs\_tr_hpc\replication\results\manifest.csv,,Transformer no transfer and dual-channel transfer from the HPC nets (queued: tr_nt_F10 and tr_hpc_bt_F10)
