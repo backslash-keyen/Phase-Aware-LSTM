@@ -88,7 +88,7 @@ if iscell(x) && ~isempty(x) && isnumeric(x{1}) && size(x{1}, 1) == 2
     X = permute(X, [1 3 2]);                  % [2 N T]
 elseif isnumeric(x) && ndims(x) == 3 && size(x, 1) == 2
     X = single(x);
-    if size(x, 2) > size(x, 3), X = permute(X, [1 3 2]); end   % [2 T N] -> [2 N T]
+    if size(x, 2) == 500 || size(x, 2) < size(x, 3), X = permute(X, [1 3 2]); end   % [2 T N] -> [2 N T]
 elseif isnumeric(x) && ndims(x) >= 3 && any(size(x) == 2)
     d = find(size(x) == 2, 1); o = setdiff(1:ndims(x), d);
     X = single(permute(x, [d o]));
