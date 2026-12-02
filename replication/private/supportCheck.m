@@ -31,9 +31,11 @@ if strcmpi(k.layerName, 'phased-lstm')
                   '''phasedBase'' (the Nov 2025 layer, ported unchanged) or another phased<Name> version'];
         return
     end
-    if ~(strcmpi(k.datasetType, 'CWL') && strcmpi(k.typeNet, 'DeepRNN') && k.ncats == 2)
+    % DeepRNN: the Nov 2025 options routing (phased/common/get_trainingOptions);
+    % EEGNet / transformer: the per-network options, as the Nov 2025 routing gives them
+    if ~(strcmpi(k.datasetType, 'CWL') && k.ncats == 2)
         ok = false;
-        reason = 'the Phased LSTM versions are set up for CWL 2-class DeepRNN (its Nov 2025 options routing)';
+        reason = 'the Phased LSTM versions are set up for CWL 2-class';
         return
     end
 end
