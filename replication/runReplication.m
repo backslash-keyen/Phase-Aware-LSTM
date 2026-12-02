@@ -62,6 +62,8 @@ function manifest = runReplication(varargin)
 %                       input rotation + phase-aware options: the minimal fix (<id>__piInputPhaseLSTM)
 %                       'notrigFastPhaseLSTM' / 'ver5FastPhaseLSTM' = fast ports of the
 %                       Nov 2025 notrig layer and of ver5, with the tuned options
+%                       'notrigPhasorGC' = named version: fast notrig with the gradient cap,
+%                       feeding back the unit phasor of the memory instead of atan2
 %                       'pv_<version>' = fast port of any of Keyen's phase-layer
 %                       versions (replication/versions/README.md), tuned options
 %                       At most one of the phase-LSTM speed variants.
