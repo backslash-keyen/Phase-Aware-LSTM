@@ -208,3 +208,21 @@ for m = {'none','sum','realProj','tanhRe'}
     runReplication('ids', {'cwl_N2_target-domain_DeepRNN_phase-lstm'}, 'folds', 2, 'variant', ['pv_piSign_' m{1}]);
 end
 ```
+
+## Ablation versions: what does training the phase layer add? (2026-11-30)
+
+Three named versions for one question: on CWL Fp1-Fz DeepRNN transfer, how much of the
+phase-aware result comes from training the phase layer? Same folds, seeds, our threefry source
+nets and CWL_C2_PhaseAware options (20 epochs) as the trained runs. Variants under
+`replication/variants/<name>/`; each builds on the trained version's folder and only changes the
+layer, and each has a pass-through `get_trainingOptions` that keeps its folder first on the path.
+
+| id | builds on | change | reads as |
+|---|---|---|---|
+| `notrigFastGCFrozen` | notrigFastGC | phase layer frozen at its init: learn rate and L2 factors 0 on W1, W2, U, Q, b1, b2; the DeepRNN layers after it train as before | a fixed random phase projection |
+| `halfAngFastGCFrozen` | halfAngFastGC | the same freeze | a fixed random phase projection |
+| `lstmPhaseSlot` | notrigFastGC (options only) | a plain `lstmLayer` (the layer the released LSTM projection builds) in the phase slot | the LSTM projection with the phase-aware options |
+
+`frozenAblationReport('folds', 1:3)` compares them with the trained runs and the released LSTM
+row, and checks every saved phase net: largest learn rate factor, b1 and b2 distance from their
+exact init, orthogonality drift of U and Q. Results: `replication/results/frozenAblation_<date>.md`.
