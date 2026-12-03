@@ -202,7 +202,12 @@ for n = 1:numel(nets)
     net = nets{n};
     for p = 1:numel(projs)
         proj = projs{p};
-        if strcmp(proj, 'phased-lstm')
+        if strcmp(proj, 'complex-lstm') && ncats == 2
+            % not in the released code: the Complex-LSTM variants (complexBase = the
+            % Nov 2025 layer, unchanged; complexBaseFast = fused) run the CWL 2-class cells
+            cwl = expKey('CWL', ncats, net, domain, proj);
+            mi  = missing('Complex-LSTM projection is not in the released code (Complex-LSTM variants cover CWL 2-class only)');
+        elseif strcmp(proj, 'phased-lstm')
             % not in the released code: the Phased LSTM variants (phasedBase = the Nov
             % 2025 layer, ported unchanged) run the CWL cells; MI stays missing
             cwl = expKey('CWL', ncats, net, domain, proj);

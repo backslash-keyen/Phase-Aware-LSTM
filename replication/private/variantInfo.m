@@ -69,6 +69,12 @@ function v = variantInfo(names, sourceModelRoot)
 %                           ported unchanged), seven corrections, phasedNeil (the
 %                           paper as written), phasedIdeal, phasedIdealWide; see
 %                           replication/phased/README.md. Use at most one.
+%   complex<Name>   path    Complex-LSTM projection (not in the released code),
+%                           layer 'complex-lstm', one version per folder
+%                           replication/variants/complex/<name>: complexBase (the
+%                           Nov 2025 complexLSTM.m behind the paper's Complex-LSTM
+%                           rows, unchanged), complexBaseFast (complexLSTMFast,
+%                           fused, same model). Use at most one.
 %   The phase-LSTM speed variants replace the same layer, so at most one of
 %   them (and signedPhaseLSTM) can be used at a time.
 
@@ -79,6 +85,13 @@ pvDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'versions', 'fast'
 pvNames = names(startsWith(names, 'pv_'));
 phDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'variants', 'phased');
 phNames = names(startsWith(names, 'phased'));
+cxDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'variants', 'complex');
+cxNames = names(startsWith(names, 'complex'));
+for i = 1:numel(cxNames)
+    if ~isfile(fullfile(cxDir, cxNames{i}, 'complexSettings.m'))
+        error('replication:unknownVariant', 'Unknown Complex-LSTM version %s (folders in %s).', cxNames{i}, cxDir);
+    end
+end
 for i = 1:numel(phNames)
     if ~isfile(fullfile(phDir, phNames{i}, 'phasedSettings.m'))
         error('replication:unknownVariant', 'Unknown Phased LSTM version %s (folders in %s).', phNames{i}, phDir);
@@ -90,7 +103,7 @@ for i = 1:numel(pvNames)
     end
 end
 order = {'authorSource','freezeIntended','targetDomain2','fastPhaseLSTM','fastestPhaseLSTM','backwardPhaseLSTM','fusedPhaseLSTM','signedPhaseLSTM','noCarryPhaseLSTM','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM','phaseAwareOptions','dualSourceTransfer'};
-order = [order, sort(pvNames), sort(phNames)];
+order = [order, sort(pvNames), sort(phNames), sort(cxNames)];
 unknown = setdiff(names, order);
 if ~isempty(unknown)
     error('replication:unknownVariant', 'Unknown variant(s): %s. Known: %s.', ...
@@ -99,6 +112,9 @@ end
 names = order(ismember(order, names));        % canonical order -> stable ids
 if nnz(ismember({'phaseAwareOptions','targetDomain2','notrigPhaseLSTM','halfAngMatchedPhaseLSTM','piInputPhaseLSTM','notrigFastPhaseLSTM','ver5FastPhaseLSTM','dualSourceTransfer'}, names)) + numel(pvNames) > 1
     error('replication:variantConflict', 'phaseAwareOptions, targetDomain2, dualSourceTransfer and the phase-layer variants with their own options all replace get_trainingOptions; use one.');
+end
+if numel(cxNames) > 1
+    error('replication:variantConflict', 'Use at most one Complex-LSTM version (got %s).', strjoin(cxNames, ', '));
 end
 if numel(phNames) > 1
     error('replication:variantConflict', 'Use at most one Phased LSTM version (got %s).', strjoin(phNames, ', '));
@@ -125,6 +141,10 @@ for i = 1:numel(names)
             % in front of a pretrained source network
             tests{end+1} = @(k) ~startsWith(lower(k.domain), 'source') && ...
                 any(strcmpi(k.layerName, {'ffnn','lstm','gru','phase-lstm'})); %#ok<AGROW>
+        case cxNames
+            v.dirs{end+1} = fullfile(cxDir, 'common');
+            v.dirs{end+1} = fullfile(cxDir, names{i});
+            tests{end+1} = @(k) strcmpi(k.layerName, 'complex-lstm'); %#ok<AGROW>
         case phNames
             v.dirs{end+1} = fullfile(phDir, 'common');
             v.dirs{end+1} = fullfile(phDir, names{i});

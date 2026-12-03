@@ -22,6 +22,21 @@ if ~any(strcmpi(k.domain, [{'source-domain','target-domain'}, v.extraDomains]))
     end
     return
 end
+if strcmpi(k.layerName, 'complex-lstm')
+    names = {};
+    if isfield(v, 'names'), names = v.names; end
+    if ~any(startsWith(names, 'complex'))
+        ok = false;
+        reason = ['the Complex-LSTM projection is not in the released code; run with ''variant'', ' ...
+                  '''complexBase'' (the Nov 2025 layer, unchanged) or ''complexBaseFast'''];
+        return
+    end
+    if ~(strcmpi(k.datasetType, 'CWL') && k.ncats == 2)
+        ok = false;
+        reason = 'the Complex-LSTM versions are set up for CWL 2-class';
+        return
+    end
+end
 if strcmpi(k.layerName, 'phased-lstm')
     names = {};
     if isfield(v, 'names'), names = v.names; end
