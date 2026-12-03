@@ -4,6 +4,11 @@ function out = buildTables(varargin)
 %   buildTables()                        % all tables
 %   buildTables('tables', {'table4'})    % one table
 %   buildTables('variant', 'freezeIntended')  % same tables from the variant runs -> results/tables_freezeIntended/
+%   buildTables('manifest', {fileA, fileB}, 'outDir', d)
+%                                        % runs spread over several run trees (scratch
+%                                        % copies): their manifests are merged (later
+%                                        % files win for the same experiment id) and the
+%                                        % merged manifest + fold metrics go to d
 %
 % Inputs : replication/results/manifest.csv (written by runReplication)
 %          the cvalresults/*.mat files the manifest points to
@@ -24,13 +29,17 @@ addParameter(p, 'tables', {});
 addParameter(p, 'decimals', 2);
 addParameter(p, 'statsMetric', 'accTest');
 addParameter(p, 'variant', '');
+addParameter(p, 'manifest', '');   % '' = replication/results/manifest.csv; or one or more manifest files
+addParameter(p, 'outDir', '');     % '' = replication/results/tables[_<variant>]
 parse(p, varargin{:});
 o = p.Results;
 
 repDir     = fileparts(mfilename('fullpath'));
 projectLoc = fileparts(repDir);
 v = variantInfo(o.variant);
-if isempty(v.name)
+if ~isempty(o.outDir)
+    outDir = o.outDir;
+elseif isempty(v.name)
     outDir = fullfile(repDir, 'results', 'tables');
 else
     outDir = fullfile(repDir, 'results', ['tables_' strrep(v.name, '+', '_')]);   % never overwrites the unchanged-code tables
@@ -44,7 +53,13 @@ T = paperTables();
 if ~isempty(o.tables), T = T(ismember({T.id}, cellstr(o.tables))); end
 T = applyVariant(T, v);
 
-manifestFile = fullfile(repDir, 'results', 'manifest.csv');
+metricsFile = '';   % '' = collectResults' default, replication/results/fold_metrics.csv
+if isempty(o.manifest)
+    manifestFile = fullfile(repDir, 'results', 'manifest.csv');
+else
+    manifestFile = mergeManifests(cellstr(o.manifest), fullfile(outDir, 'manifest_merged.csv'));
+    metricsFile  = fullfile(outDir, 'fold_metrics.csv');
+end
 manifest = table();
 folds = table();
 if isfile(manifestFile)
@@ -55,7 +70,7 @@ if isfile(manifestFile)
             manifest.(v{1}) = repmat({''}, height(manifest), 1);
         end
     end
-    folds = collectResults();
+    folds = collectResults('manifest', manifestFile, 'outFile', metricsFile);
 else
     warning('replication:noManifest', 'No manifest yet: tables will be empty templates.');
 end
@@ -352,7 +367,7 @@ md{end+1} = ['|' repmat(' --- |', 1, numel(cols))];
 last = '';
 for r = 1:numel(t.rows)
     if ~strcmp(sections{r}, last)
-        md{end+1} = ['| **' sections{r} '** |' repmat(' |', 1, numel(cols)-1)]; %#ok<AGROW>
+        md{end+1} = ['| **' strrep(sections{r}, '|', '\|') '** |' repmat(' |', 1, numel(cols)-1)]; %#ok<AGROW>
         last = sections{r};
     end
     lead = {t.rows(r).network};

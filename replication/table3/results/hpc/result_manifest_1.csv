@@ -1,0 +1,2 @@
+id,status,message,datasetType,ncats,typeNet,domain,layerName,resultFile
+cwl_N2_target-domain_DeepRNN_deeprnn,done,cval file listed in runTrees.csv: J:\Phase-Aware-LSTM\_tgt_hpc\cvalresults\cwl\DeepRNN\cval_DeepRNN_target-domain_2_DeepRNN_261127_0446.mat,CWL,2,DeepRNN,target-domain,deeprnn,J:\Phase-Aware-LSTM\_tgt_hpc\cvalresults\cwl\DeepRNN\cval_DeepRNN_target-domain_2_DeepRNN_261127_0446.mat

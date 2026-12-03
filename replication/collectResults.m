@@ -10,6 +10,7 @@ function folds = collectResults(varargin)
 
 p = inputParser;
 addParameter(p, 'manifest', '');
+addParameter(p, 'outFile', '');   % '' = replication/results/fold_metrics.csv
 parse(p, varargin{:});
 
 repDir     = fileparts(mfilename('fullpath'));
@@ -62,9 +63,10 @@ if isempty(rows)
     return
 end
 folds = struct2table([rows{:}]);
-writetable(folds, fullfile(resultsDir, 'fold_metrics.csv'));
-fprintf('[replication] %d folds from %d experiments -> %s\n', height(folds), height(done), ...
-        fullfile(resultsDir, 'fold_metrics.csv'));
+outFile = p.Results.outFile;
+if isempty(outFile), outFile = fullfile(resultsDir, 'fold_metrics.csv'); end
+writetable(folds, outFile);
+fprintf('[replication] %d folds from %d experiments -> %s\n', height(folds), height(done), outFile);
 end
 
 function v = getf(s, f)
